@@ -1,0 +1,300 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Conta Corrente dos EUA: Efeito das Tarifas Trump (2022–2025)</title>
+  <script src="https://cdn.plot.ly/plotly-2.27.0.min.js"></script>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: Georgia, 'Times New Roman', serif;
+      background: #f4f4f2;
+      padding: 28px 16px 40px;
+    }
+
+    .container {
+      max-width: 960px;
+      margin: 0 auto;
+      background: #ffffff;
+      padding: 32px 36px 28px;
+      box-shadow: 0 2px 12px rgba(0,0,0,0.10);
+      border-top: 4px solid #1A2D4F;
+    }
+
+    .header { margin-bottom: 20px; }
+
+    h1 {
+      font-size: 17px;
+      font-weight: bold;
+      color: #1A2D4F;
+      line-height: 1.4;
+      margin-bottom: 6px;
+    }
+
+    .subtitle {
+      font-size: 12.5px;
+      color: #555;
+      font-style: italic;
+      line-height: 1.5;
+    }
+
+    #chart { width: 100%; height: 520px; }
+
+    .footer {
+      margin-top: 14px;
+      padding-top: 12px;
+      border-top: 1px solid #ddd;
+      font-size: 11.5px;
+      color: #666;
+      line-height: 1.6;
+    }
+
+    .footer strong { color: #444; }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <div class="header">
+      <h1>Transações Internacionais dos EUA: Conta Corrente por Componentes (2022–2025)</h1>
+      <p class="subtitle">
+        Dados trimestrais sazonalmente ajustados — US$ bilhões (barras, eixo esquerdo) &nbsp;|&nbsp;
+        Saldo da conta corrente como % do PIB (linha, eixo direito) &nbsp;|&nbsp;
+        <em>p</em> = preliminar
+      </p>
+    </div>
+
+    <div id="chart"></div>
+
+    <div class="footer">
+      <strong>Fonte:</strong> Economic Report of the President 2026, Table B–57. Bureau of Economic Analysis (BEA), U.S. Department of Commerce.<br>
+      <strong>Nota:</strong> O <em>Liberation Day</em> (2 de abril de 2025) marcou a implementação de tarifas recíprocas pelo governo Trump.
+      O pico de importações no Q1/2025 (–US$ 464 bilhões no saldo em bens) reflete antecipação de compras (<em>front-loading</em>) antes da entrada em vigor das medidas.
+      A renda primária tornou-se negativa a partir de 2024, sinalizando deterioração da posição líquida de investimento dos EUA.
+    </div>
+  </div>
+
+  <script>
+    const quarters = [
+      'Q1/2022','Q2/2022','Q3/2022','Q4/2022',
+      'Q1/2023','Q2/2023','Q3/2023','Q4/2023',
+      'Q1/2024','Q2/2024','Q3/2024','Q4/2024',
+      'Q1/2025','Q2/2025','Q3/2025','Q4/2025p'
+    ];
+
+    // All values in US$ billions
+    const goods = [
+      -329.6, -305.4, -265.1, -274.5,
+      -265.2, -272.2, -256.3, -263.8,
+      -278.2, -299.2, -309.2, -328.9,
+      -464.4, -269.0, -265.9, -241.5
+    ];
+
+    const services = [
+       61.9,  60.6,  61.9,  66.4,
+       68.6,  70.1,  73.8,  70.8,
+       78.4,  77.7,  77.8,  78.0,
+       80.4,  80.8,  86.5,  81.4
+    ];
+
+    const primaryIncome = [
+       22.8,  33.0,  35.6,  27.3,
+       19.2,  17.5,  16.2,  -0.3,
+      -10.2, -11.2, -21.2,   1.6,
+       -2.7,  -5.9,  -2.5,  23.9
+    ];
+
+    const secondaryIncome = [
+      -37.7, -43.3, -57.8, -49.3,
+      -50.7, -50.3, -54.5, -50.9,
+      -50.9, -53.6, -73.6, -62.6,
+      -51.7, -53.6, -57.2, -54.6
+    ];
+
+    const gdpPct = [
+      -4.5, -3.9, -3.4, -3.4,
+      -3.4, -3.4, -3.1, -3.4,
+      -3.6, -3.9, -4.4, -4.2,
+      -5.8, -3.3, -3.1, -2.4
+    ];
+
+    const barBase = {
+      type: 'bar',
+      hovertemplate: '<b>%{x}</b><br>%{fullData.name}: <b>US$ %{y:.1f} bi</b><extra></extra>'
+    };
+
+    const traceGoods = {
+      ...barBase,
+      name: 'Saldo em Bens',
+      x: quarters,
+      y: goods,
+      marker: { color: '#C0392B', opacity: 0.88 }
+    };
+
+    const traceServices = {
+      ...barBase,
+      name: 'Saldo em Serviços',
+      x: quarters,
+      y: services,
+      marker: { color: '#2E86AB', opacity: 0.88 }
+    };
+
+    const tracePrimary = {
+      ...barBase,
+      name: 'Renda Primária',
+      x: quarters,
+      y: primaryIncome,
+      marker: { color: '#E67E22', opacity: 0.88 }
+    };
+
+    const traceSecondary = {
+      ...barBase,
+      name: 'Renda Secundária',
+      x: quarters,
+      y: secondaryIncome,
+      marker: { color: '#95A5A6', opacity: 0.88 }
+    };
+
+    const traceLine = {
+      type: 'scatter',
+      mode: 'lines+markers',
+      name: 'Conta Corrente (% PIB)',
+      x: quarters,
+      y: gdpPct,
+      yaxis: 'y2',
+      line: { color: '#1A2D4F', width: 2.5, dash: 'solid' },
+      marker: { color: '#1A2D4F', size: 7, symbol: 'circle' },
+      hovertemplate: '<b>%{x}</b><br>Conta Corrente: <b>%{y:.1f}% do PIB</b><extra></extra>'
+    };
+
+    const layout = {
+      barmode: 'relative',
+      paper_bgcolor: '#ffffff',
+      plot_bgcolor: '#fafafa',
+      margin: { t: 20, r: 70, b: 80, l: 70 },
+
+      xaxis: {
+        title: { text: '', font: { size: 12 } },
+        tickfont: { size: 11.5, family: 'Georgia, serif' },
+        tickangle: -35,
+        gridcolor: '#e8e8e8',
+        linecolor: '#ccc',
+        showline: true
+      },
+
+      yaxis: {
+        title: {
+          text: 'US$ bilhões',
+          font: { size: 12, family: 'Georgia, serif' },
+          standoff: 12
+        },
+        tickfont: { size: 11, family: 'Georgia, serif' },
+        tickformat: ',.0f',
+        gridcolor: '#e8e8e8',
+        zeroline: true,
+        zerolinecolor: '#aaa',
+        zerolinewidth: 1.5,
+        linecolor: '#ccc',
+        showline: true
+      },
+
+      yaxis2: {
+        title: {
+          text: '% do PIB',
+          font: { size: 12, family: 'Georgia, serif' },
+          standoff: 10
+        },
+        tickfont: { size: 11, family: 'Georgia, serif' },
+        tickformat: '.1f',
+        ticksuffix: '%',
+        overlaying: 'y',
+        side: 'right',
+        gridcolor: 'rgba(0,0,0,0)',
+        range: [-7.5, 1.0],
+        zeroline: false,
+        linecolor: '#ccc',
+        showline: true
+      },
+
+      legend: {
+        orientation: 'h',
+        x: 0.5,
+        xanchor: 'center',
+        y: -0.22,
+        yanchor: 'top',
+        font: { size: 11.5, family: 'Georgia, serif' },
+        bgcolor: 'rgba(255,255,255,0)',
+        bordercolor: 'rgba(0,0,0,0)'
+      },
+
+      shapes: [
+        {
+          type: 'line',
+          x0: 12.5,
+          x1: 12.5,
+          y0: 0,
+          y1: 1,
+          xref: 'x',
+          yref: 'paper',
+          line: { color: '#922B21', width: 1.8, dash: 'dash' }
+        }
+      ],
+
+      annotations: [
+        {
+          x: 12.5,
+          y: 1.04,
+          xref: 'x',
+          yref: 'paper',
+          text: '<b>Liberation Day</b><br>2 abr. 2025',
+          showarrow: false,
+          font: { size: 10.5, color: '#922B21', family: 'Georgia, serif' },
+          xanchor: 'center',
+          yanchor: 'bottom',
+          bgcolor: 'rgba(255,255,255,0.85)',
+          borderpad: 3
+        },
+        {
+          x: 12,
+          y: goods[12],
+          xref: 'x',
+          yref: 'y',
+          text: '<i>front-loading</i><br>–US$ 464 bi',
+          showarrow: true,
+          arrowhead: 2,
+          arrowsize: 1,
+          arrowwidth: 1.2,
+          arrowcolor: '#922B21',
+          ax: -55,
+          ay: -40,
+          font: { size: 10, color: '#922B21', family: 'Georgia, serif' },
+          bgcolor: 'rgba(255,255,255,0.9)',
+          bordercolor: '#C0392B',
+          borderwidth: 0.8,
+          borderpad: 4
+        }
+      ],
+
+      hoverlabel: {
+        bgcolor: '#fff',
+        bordercolor: '#ccc',
+        font: { size: 12, family: 'Georgia, serif' }
+      }
+    };
+
+    const config = {
+      responsive: true,
+      displaylogo: false,
+      modeBarButtonsToRemove: ['select2d', 'lasso2d', 'autoScale2d'],
+      toImageButtonOptions: {
+        format: 'png',
+        filename: 'eua-conta-corrente-2022-2025',
+        scale: 2
+      }
+    };
+
+    Plotly.newPlot('chart', [traceGoods, traceServices, tracePrimary, traceSecondary, traceLine], layout, config);
+  </script>
+</body>
+</html>
